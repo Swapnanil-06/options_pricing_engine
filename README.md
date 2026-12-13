@@ -1,8 +1,8 @@
-# Strike Lab · Options Pricing Engine
+# Options Pricing Engine
 
-**Price a European option, see which inputs move its value, and build an implied-volatility surface from market quotes.** Strike Lab implements Black–Scholes, five analytical Greeks, and implied-volatility inversion from scratch in JavaScript. It runs in a browser with no backend, API key, or build step.
+**Price a European option, see which inputs move its value, and build an implied-volatility surface from market quotes.** This app implements Black–Scholes, five analytical Greeks, and implied-volatility inversion from scratch in JavaScript. It runs in a browser with no backend, API key, or build step.
 
-![Strike Lab showing the option calculator, Delta curve, and implied-volatility heatmap with synthetic demo quotes](docs/strike-lab.webp)
+![The option calculator, Delta curve, and implied-volatility heatmap with synthetic demo quotes](docs/options-pricing-engine.webp)
 
 ## Quick start
 
