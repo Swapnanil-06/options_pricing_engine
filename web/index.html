@@ -50,19 +50,25 @@
     <hr>
     <section class="surface" aria-labelledby="surface-title">
       <h2 id="surface-title">Implied volatility surface</h2>
-      <p>Each cell solves for the annualized volatility implied by one option price.</p>
+      <p>Explore demo quotes, a custom CSV, or a historical SPXW session. Each cell shows annualized implied volatility.</p>
       <div class="quote-tools">
         <label>Load CSV: <input id="quotes" type="file" accept=".csv,text/csv" aria-describedby="csv-help"></label>
         <button id="use-demo" type="button" hidden>Use demo</button>
         <span>Source: <b id="source">Demo quotes</b></span>
       </div>
+      <p id="historical-note" hidden>HistoricalData.net · Session close: <b id="historical-close"></b>. The surface uses this close and your risk-free rate and dividend yield. The calculator keeps its own spot.</p>
       <p class="notice" id="csv-error" role="alert" hidden></p>
       <div class="surface-grid" id="surface-grid" tabindex="0" role="region" aria-label="Implied volatility by expiry and strike"></div>
       <div class="surface-notes">
         <p id="surface-status" role="status"></p>
         <p id="scale" hidden><span id="low"></span> (light) to <span id="high"></span> (dark)</p>
       </div>
-      <details id="csv-help"><summary>CSV format and assumptions</summary><p>Use an unquoted CSV with the header <code>days,strike,type,price</code> and rows like <code>90,100,call,4.50</code>. Use the same currency and underlying for all quotes. The surface uses the current spot, risk-free rate, dividend yield, and selected option type. The demo uses synthetic prices, not live quotes. Missing cells are left blank; imported values are not interpolated or smoothed.</p></details>
+      <details id="csv-help">
+        <summary>CSV formats and assumptions</summary>
+        <p><b>Historical SPXW:</b> Download the <a href="https://historicaldata.net/samples.html">HistoricalData.net options sample</a>, unzip it, and load one daily <code>_options.csv</code> file (up to 20 MB). The heatmap uses the midpoint of positive, non-crossed bids and asks from PM-settled SPXW contracts. It samples up to five expiries from 7 to 90 days and up to 21 strikes within 1.25% of the session close.</p>
+        <p><b>Custom quotes:</b> Use an unquoted CSV with the header <code>days,strike,type,price</code> and rows like <code>90,100,call,4.50</code>. Use the same currency and underlying for all quotes. The surface uses the spot, rate, and dividend yield from the calculator.</p>
+        <p>Files stay in this browser. The demo uses synthetic prices. Missing cells are left blank; imported values are not interpolated or smoothed.</p>
+      </details>
     </section>
   </main>
   <hr>

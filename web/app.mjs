@@ -1,5 +1,5 @@
 import { blackScholes } from './pricing.mjs';
-import { demoQuotes, parseQuotes, volatilitySurface } from './surface.mjs';
+import { demoQuotes, parseQuoteFile, volatilitySurface } from './surface.mjs';
 
 const byId = id => document.getElementById(id);
 const form = byId('contract');
@@ -21,7 +21,7 @@ const percent = value => `${format(value * 100)}%`;
 let option;
 let result;
 let metric = 'delta';
-let importedQuotes;
+let imported;
 
 byId('metrics').innerHTML = Object.keys(greeks).map(key =>
   `<button type="button" data-metric="${key}" aria-pressed="false">${nameOf(key)}: <strong></strong></button>`,
@@ -74,14 +74,19 @@ function cell(value, min, max) {
 }
 
 function renderSurface() {
-  const { strikes, expiries, points } = volatilitySurface(importedQuotes ?? demoQuotes(option), option);
+  const historical = imported?.date !== undefined;
+  const { strikes, expiries, points } = volatilitySurface(imported?.quotes ?? demoQuotes(option), {
+    ...option, spot: imported?.spot ?? option.spot,
+  });
   const valid = [...points.values()].filter(value => value !== null);
   const min = Math.min(...valid);
   const max = Math.max(...valid);
   const invalid = points.size - valid.length;
   const missing = strikes.length * expiries.length - points.size;
-  byId('source').textContent = importedQuotes ? 'Imported quotes' : 'Demo quotes';
-  byId('use-demo').hidden = !importedQuotes;
+  byId('source').textContent = historical ? `SPXW · ${imported.date}` : imported ? 'Imported quotes' : 'Demo quotes';
+  byId('historical-note').hidden = !historical;
+  if (historical) byId('historical-close').textContent = money.format(imported.spot);
+  byId('use-demo').hidden = !imported;
   byId('surface-grid').innerHTML = points.size ? `<table class="heatmap" aria-label="Annualized implied volatility">
     <thead><tr><th scope="col">Expiry / Strike</th>${strikes.map(strike => `<th scope="col" title="${strike}">${format(strike)}</th>`).join('')}</tr></thead>
     <tbody>${expiries.map(days => `<tr><th scope="row">${days}d</th>${strikes.map(strike => cell(points.get(`${days}:${strike}`), min, max)).join('')}</tr>`).join('')}</tbody>
@@ -130,10 +135,10 @@ fileInput.addEventListener('change', async () => {
   if (!file) return;
   const error = byId('csv-error');
   try {
-    if (file.size > 250_000) throw new Error('Use a CSV smaller than 250 KB.');
+    if (file.size > 20_000_000) throw new Error('Use a CSV no larger than 20 MB. For SPXW, extract one daily CSV from the ZIP.');
     const csv = await file.text();
     if (fileInput.files[0] !== file) return;
-    importedQuotes = parseQuotes(csv);
+    imported = parseQuoteFile(csv);
     error.hidden = true;
     renderSurface();
   } catch (problem) {
@@ -145,7 +150,7 @@ fileInput.addEventListener('change', async () => {
   }
 });
 byId('use-demo').addEventListener('click', () => {
-  importedQuotes = undefined;
+  imported = undefined;
   fileInput.value = '';
   byId('csv-error').hidden = true;
   renderSurface();

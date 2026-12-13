@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { blackScholes, impliedVolatility } from './web/pricing.mjs';
-import { parseQuotes, volatilitySurface } from './web/surface.mjs';
+import { parseQuoteFile, volatilitySurface } from './web/surface.mjs';
 
 function near(actual, expected, tolerance = 1e-7) {
   assert.ok(Math.abs(actual - expected) < tolerance, `${actual} differs from ${expected} by more than ${tolerance}`);
@@ -40,12 +40,34 @@ test('implied volatility distinguishes the two price bounds from attainable pric
 });
 
 test('a sparse CSV surface preserves expiry, strike, type and invalid quotes', () => {
-  const quotes = parseQuotes('days,strike,type,price\n365,100,call,10.4505835722\n30,80,call,101\n365,80,put,2');
+  const { quotes } = parseQuoteFile('days,strike,type,price\n365,100,call,10.4505835722\n30,80,call,101\n365,80,put,2');
   const surface = volatilitySurface(quotes, { spot: 100, rate: 0.05, type: 'call' });
   assert.deepEqual(surface.expiries, [30, 365]);
   assert.deepEqual(surface.strikes, [80, 100]);
   near(surface.points.get('365:100'), 0.2);
   assert.equal(surface.points.get('30:80'), null);
   assert.equal(surface.points.has('365:80'), false);
-  assert.throws(() => parseQuotes('days,strike,type,price\n30,80,call,1\n30,80,call,2'), /duplicate/);
+  assert.throws(() => parseQuoteFile('days,strike,type,price\n30,80,call,1\n30,80,call,2'), /duplicate/);
+});
+
+test('a dated SPXW file uses the session close and eligible quote midpoints', () => {
+  const csv = [
+    'underlying,style,settlement_time,quote_date,underlying_close,expiration,strike,type,bid,ask',
+    'SPXW,E,PM,2024-02-28,4000,2024-03-06,4010,call,47,53',
+    'SPXW,E,PM,2024-02-28,4000,2024-03-28,3980,put,84,90',
+    'SPXW,E,PM,2024-02-28,4000,2024-03-06,4005,put,55,45',
+    'SPXW,E,PM,2024-02-28,4000,2024-03-06,4015,put,,45',
+    'SPXW,E,PM,2024-02-28,4000,2024-03-05,4000,call,40,44',
+    'SPXW,E,PM,2024-02-28,4000,2024-03-06,4100,call,40,44',
+    'SPX,E,AM,2024-02-28,4000,2024-03-06,4000,call,40,44',
+    'SPY,A,PM,2024-02-28,400,2024-03-06,400,call,4,5',
+  ].join('\n');
+  assert.deepEqual(parseQuoteFile(csv), {
+    date: '2024-02-28', spot: 4000,
+    quotes: [
+      { days: 7, strike: 4010, type: 'call', price: 50 },
+      { days: 29, strike: 3980, type: 'put', price: 87 },
+    ],
+  });
+  assert.throws(() => parseQuoteFile(`${csv}\nSPXW,E,PM,2024-02-29,4010,2024-03-28,4010,call,41,45`), /one historical session/);
 });
