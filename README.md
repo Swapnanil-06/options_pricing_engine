@@ -62,25 +62,9 @@ The [pricing engine](web/pricing.mjs) uses dividend-adjusted Black–Scholes wit
 
 These are model estimates. American-style options can be exercised early and are outside this model. The app does not fetch a live feed, check arbitrage across quotes, or account for execution costs.
 
-## Deploy to Cloudflare
+## Host the static site
 
-### Pages
-
-Connect the repository to a [Cloudflare Pages project](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/) and use:
-
-| Setting | Value |
-| --- | --- |
-| Production branch | `main` |
-| Framework preset | None |
-| Root directory | Leave blank (repository root) |
-| Build command | `exit 0` |
-| Build output directory | `web` |
-
-For Direct Upload, upload `web/` so `index.html` is at the site root. The `docs/` folder and tests are not part of the deployed site.
-
-### Workers Static Assets
-
-The included [`wrangler.jsonc`](wrangler.jsonc) serves `web/` without a Worker script. Use `npx wrangler@4 dev` to preview locally and `npx wrangler@4 deploy --dry-run` to check the configuration without publishing. When ready, run `npx wrangler@4 deploy` from an authenticated Cloudflare session. For a Git-connected Worker, leave the build command blank and use `npx wrangler@4 deploy` as the deploy command.
+Publish `web/` as the site root. No build command, environment variables, or server runtime are required. Keep `docs/` and the tests out of the published directory.
 
 ## Run the tests
 
