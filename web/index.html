@@ -3,60 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f2">
   <title>Strike Lab · Options Pricing Engine</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.mjs"></script>
 </head>
 <body>
-  <header class="top"><div class="wrap top-inner">
-    <a class="brand" href="./"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M7 22h7l4-12 3 7h4"/></svg> Strike Lab</a>
-    <span class="model"><i></i> BLACK–SCHOLES MODEL</span>
-  </div></header>
-  <main class="wrap">
-    <div class="intro">
-      <p class="eyebrow">QUANT WORKBENCH</p>
-      <h1>Options Pricing Engine<span>.</span></h1>
-      <p>Price European options, explore their Greeks, and see how implied volatility changes across strikes and expiries.</p>
-    </div>
+  <header>
+    <h1>Options Pricing Engine</h1>
+    <p>Strike Lab: Black–Scholes calculator for European calls and puts.</p>
+    <nav aria-label="Page sections"><a href="#contract">Calculator</a> | <a href="#results">Greeks</a> | <a href="#surface-title">Implied volatility</a></nav>
+  </header>
+  <hr>
+  <main>
     <div class="workspace">
-      <form class="panel contract" id="contract">
-        <p class="eyebrow">01 / CONFIGURE</p>
-        <h2>Option contract</h2>
-        <fieldset><legend>Option type</legend><div class="toggle">
-          <label><input type="radio" name="type" value="call" checked><span>Call</span></label>
-          <label><input type="radio" name="type" value="put"><span>Put</span></label>
-        </div></fieldset>
-        <div class="fields">
-          <label>Spot price<input type="number" name="spot" min="0.01" max="1000000000" step="any" value="100" required></label>
-          <label>Strike price<input type="number" name="strike" min="0.01" max="1000000000" step="any" value="100" required></label>
-          <label>Expiry <small>days</small><input type="number" name="days" min="1" max="36500" value="90" required></label>
-          <label>Volatility <small>%</small><input type="number" name="volatility" min="0.01" max="1000" step="any" value="24" required></label>
-          <label>Risk-free rate <small>%</small><input type="number" name="rate" min="-100" max="100" step="any" value="4.5" required></label>
-          <label>Dividend yield <small>%</small><input type="number" name="dividend" min="0" max="100" step="any" value="0" required></label>
-        </div>
-        <p id="input-error" class="notice" role="status" hidden>Enter values within the allowed ranges. Results still show the last valid contract.</p>
-        <div class="form-foot"><span>European exercise · ACT/365</span><button type="reset" class="text-button">Reset</button></div>
+      <form id="contract">
+        <fieldset>
+          <legend><b>Option contract</b></legend>
+          <div class="option-type" role="group" aria-label="Option type">
+            <label><input type="radio" name="type" value="call" checked> Call</label>
+            <label><input type="radio" name="type" value="put"> Put</label>
+          </div>
+          <div class="fields">
+            <label>Spot price <input type="number" name="spot" min="0.01" max="1000000000" step="any" value="100" required></label>
+            <label>Strike price <input type="number" name="strike" min="0.01" max="1000000000" step="any" value="100" required></label>
+            <label>Expiry (days) <input type="number" name="days" min="1" max="36500" value="90" required></label>
+            <label>Volatility (%) <input type="number" name="volatility" min="0.01" max="1000" step="any" value="24" required></label>
+            <label>Risk-free rate (%) <input type="number" name="rate" min="-100" max="100" step="any" value="4.5" required></label>
+            <label>Dividend yield (%) <input type="number" name="dividend" min="0" max="100" step="any" value="0" required></label>
+          </div>
+          <p id="input-error" class="notice" role="status" hidden>Enter values within the allowed ranges. Results still show the last valid contract.</p>
+          <div class="contract-footer"><button type="reset">Reset</button> <small>European exercise; ACT/365.</small></div>
+        </fieldset>
       </form>
-      <section class="panel analysis" aria-labelledby="greeks-title">
-        <div class="quote"><div><p class="eyebrow" id="price-label">THEORETICAL CALL PRICE</p><output id="price" for="contract">—</output></div><span class="badge" id="expiry"></span></div>
-        <div class="metrics" id="metrics" aria-label="Select a Greek to chart"></div>
-        <div class="chart-head"><div><p class="eyebrow">02 / SENSITIVITY</p><h2 id="greeks-title">Delta vs. spot</h2></div><span class="marker-key">Current spot</span></div>
-        <p class="description" id="greek-unit"></p>
+      <section id="results" aria-labelledby="greeks-title">
+        <div class="price-line">
+          <h2><span id="price-label">Theoretical call price</span>: <output id="price">—</output></h2>
+          <small id="expiry"></small>
+        </div>
+        <div id="metrics" role="group" aria-label="Select a Greek to chart"></div>
+        <h3 id="greeks-title">Delta vs. spot</h3>
+        <p id="greek-unit"></p>
         <svg class="chart" id="greek-chart" role="img" viewBox="0 0 640 218"></svg>
+        <small>Dashed line: current spot price.</small>
       </section>
     </div>
-    <section class="panel surface" aria-labelledby="surface-title">
-      <div class="surface-head"><div><p class="eyebrow">03 / VOLATILITY</p><h2 id="surface-title">Implied volatility surface</h2></div>
-        <div class="actions"><span class="badge" id="source">DEMO QUOTES</span><label class="upload">Load CSV<input id="quotes" type="file" accept=".csv,text/csv" aria-describedby="csv-help"></label><button id="use-demo" class="text-button" type="button" hidden>Use demo</button></div>
+    <hr>
+    <section class="surface" aria-labelledby="surface-title">
+      <h2 id="surface-title">Implied volatility surface</h2>
+      <p>Each cell solves for the annualized volatility implied by one option price.</p>
+      <div class="quote-tools">
+        <label>Load CSV: <input id="quotes" type="file" accept=".csv,text/csv" aria-describedby="csv-help"></label>
+        <button id="use-demo" type="button" hidden>Use demo</button>
+        <span>Source: <b id="source">Demo quotes</b></span>
       </div>
-      <p class="description">Each cell solves for the annualized volatility implied by one option price.</p>
       <p class="notice" id="csv-error" role="alert" hidden></p>
       <div class="surface-grid" id="surface-grid" tabindex="0" role="region" aria-label="Implied volatility by expiry and strike"></div>
-      <div class="surface-foot"><p id="surface-status" role="status"></p><div class="scale" id="scale" hidden><span id="low"></span><i></i><span id="high"></span></div></div>
+      <div class="surface-notes">
+        <p id="surface-status" role="status"></p>
+        <p id="scale" hidden><span id="low"></span> (light) to <span id="high"></span> (dark)</p>
+      </div>
       <details id="csv-help"><summary>CSV format and assumptions</summary><p>Use an unquoted CSV with the header <code>days,strike,type,price</code> and rows like <code>90,100,call,4.50</code>. Use the same currency and underlying for all quotes. The surface uses the current spot, risk-free rate, dividend yield, and selected option type. The demo uses synthetic prices, not live quotes. Missing cells are left blank; imported values are not interpolated or smoothed.</p></details>
     </section>
-    <footer><span>Strike Lab</span><span>Model estimates · Not investment advice</span></footer>
   </main>
+  <hr>
+  <footer><small>Model estimates only. Not investment advice.</small></footer>
 </body>
 </html>

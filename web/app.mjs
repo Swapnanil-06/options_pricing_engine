@@ -24,7 +24,7 @@ let metric = 'delta';
 let importedQuotes;
 
 byId('metrics').innerHTML = Object.keys(greeks).map(key =>
-  `<button type="button" class="metric" data-metric="${key}" aria-pressed="false">${nameOf(key)}<strong></strong></button>`,
+  `<button type="button" data-metric="${key}" aria-pressed="false">${nameOf(key)}: <strong></strong></button>`,
 ).join('');
 
 function renderGreeks() {
@@ -49,7 +49,7 @@ function renderGreeks() {
   const line = values.map((value, i) => `${x(i)},${y(value)}`).join(' ');
   const ticks = Array.from({ length: 5 }, (_, i) => {
     const value = min - margin + (span + 2 * margin) * i / 4;
-    return `<line x1="80" x2="614" y1="${y(value)}" y2="${y(value)}" stroke="#e8e3da"/>
+    return `<line x1="80" x2="614" y1="${y(value)}" y2="${y(value)}" stroke="#ccc"/>
       <text x="72" y="${y(value)}" dy=".32em" text-anchor="end">${format(value)}</text>`;
   });
   const spotTicks = [0, 30, 60, 90, 120].map(i =>
@@ -57,12 +57,11 @@ function renderGreeks() {
   );
   const chart = byId('greek-chart');
   chart.setAttribute('aria-label', `${title} from ${format(spots[0])} to ${format(spots.at(-1))}. Current ${metric}: ${format(result[metric])} at spot ${format(option.spot)}.`);
-  chart.innerHTML = `<defs><linearGradient id="chart-fill" x2="0" y2="1"><stop stop-color="#cc5d3f" stop-opacity=".24"/><stop offset="1" stop-color="#cc5d3f" stop-opacity=".025"/></linearGradient></defs>
-    ${ticks.join('')}
-    <polygon points="80,170 ${line} 614,170" fill="url(#chart-fill)"/>
-    <polyline points="${line}" fill="none" stroke="#aa4027" stroke-width="2.5" stroke-linejoin="round"/>
-    <line x1="${x(60)}" x2="${x(60)}" y1="14" y2="170" stroke="#aa4027" stroke-dasharray="4 4"/>
-    <circle cx="${x(60)}" cy="${y(result[metric])}" r="5" fill="#aa4027" stroke="white" stroke-width="2"/>
+  chart.innerHTML = `${ticks.join('')}
+    <path d="M80 14V170H614" fill="none" stroke="black"/>
+    <polyline points="${line}" fill="none" stroke="navy" stroke-width="2"/>
+    <line x1="${x(60)}" x2="${x(60)}" y1="14" y2="170" stroke="black" stroke-dasharray="4 4"/>
+    <rect x="${x(60) - 3}" y="${y(result[metric]) - 3}" width="6" height="6" fill="navy"/>
     ${spotTicks.join('')}<text x="347" y="213" text-anchor="middle">Spot price</text>`;
 }
 
@@ -70,8 +69,8 @@ function cell(value, min, max) {
   if (value === undefined) return '<td class="missing" aria-label="No quote">—</td>';
   if (value === null) return '<td class="invalid" title="Price has no finite implied volatility">Invalid</td>';
   const weight = min === max ? 0.5 : (value - min) / (max - min);
-  const background = `color-mix(in srgb, #8e3626 ${weight * 100}%, #f9ede0)`;
-  return `<td style="background:${background};color:${weight > 0.62 ? '#fff' : '#211f1c'}">${percent(value)}</td>`;
+  const background = `color-mix(in srgb, #243c82 ${weight * 100}%, #e6f1ff)`;
+  return `<td style="background:${background};color:${weight > 0.69 ? '#fff' : '#000'}">${percent(value)}</td>`;
 }
 
 function renderSurface() {
@@ -81,7 +80,7 @@ function renderSurface() {
   const max = Math.max(...valid);
   const invalid = points.size - valid.length;
   const missing = strikes.length * expiries.length - points.size;
-  byId('source').textContent = importedQuotes ? 'IMPORTED QUOTES' : 'DEMO QUOTES';
+  byId('source').textContent = importedQuotes ? 'Imported quotes' : 'Demo quotes';
   byId('use-demo').hidden = !importedQuotes;
   byId('surface-grid').innerHTML = points.size ? `<table class="heatmap" aria-label="Annualized implied volatility">
     <thead><tr><th scope="col">Expiry / Strike</th>${strikes.map(strike => `<th scope="col" title="${strike}">${format(strike)}</th>`).join('')}</tr></thead>
@@ -110,9 +109,9 @@ function updateContract() {
     rate: Number(data.get('rate')) / 100, dividend: Number(data.get('dividend')) / 100,
   };
   result = blackScholes(option);
-  byId('price-label').textContent = `THEORETICAL ${option.type.toUpperCase()} PRICE`;
+  byId('price-label').textContent = `Theoretical ${option.type} price`;
   byId('price').value = result.price >= 1e7 ? format(result.price) : money.format(result.price);
-  byId('expiry').textContent = `${days}D TO EXPIRY`;
+  byId('expiry').textContent = `${days} ${days === 1 ? 'day' : 'days'} to expiry`;
   renderGreeks();
   renderSurface();
 }
